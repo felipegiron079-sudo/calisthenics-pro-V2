@@ -55,7 +55,7 @@ export default function App() {
  const routine=routines[selectedRoutine]; const currentExercise=routine.items[exerciseIndex]||routine.items[0];
  const groups=useMemo(()=>["Todos",...Array.from(new Set(skills.map(s=>s.group)))],[]);
  const filteredSkills=useMemo(()=>skills.filter(s=>(levelFilter==="Todos"||s.level===levelFilter)&&(kindFilter==="Todos"||s.kind===kindFilter)&&(groupFilter==="Todos"||s.group===groupFilter)&&(s.name+" "+s.group+" "+s.kind+" "+s.description).toLowerCase().includes(query.toLowerCase())),[levelFilter,kindFilter,groupFilter,query]);
- const weekCount=sessions.filter(s=>(Date.now()-new Date(s.date+"T00:00:00").getTime())<7*86400000).length;
+ const todayStart=new Date();todayStart.setHours(0,0,0,0);const weekStart=new Date(todayStart);weekStart.setDate(weekStart.getDate()-6);const weekCount=sessions.filter(s=>{const sessionDate=new Date(s.date+"T00:00:00");return !Number.isNaN(sessionDate.getTime())&&sessionDate>=weekStart&&sessionDate<=todayStart;}).length;
  const totalMinutes=sessions.reduce((sum,s)=>sum+s.minutes,0);
  const toggleFavorite=(name:string)=>setFavorites(v=>v.includes(name)?v.filter(x=>x!==name):[...v,name]);
  const finishWorkout=()=>{setRunning(false);setSessions(v=>[{date:today(),routine:routine.name,minutes:Math.max(1,Math.round(seconds/60)),exercises:routine.items.length},...v].slice(0,50));setSeconds(0);setExerciseIndex(0);setSetsDone(0);Alert.alert("¡Entrenamiento guardado!","Tu sesión quedó registrada en el progreso.");setTab("progress");};
